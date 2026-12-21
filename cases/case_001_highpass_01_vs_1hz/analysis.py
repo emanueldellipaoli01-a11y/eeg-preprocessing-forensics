@@ -115,32 +115,114 @@ def _preprocess(raw: mne.io.BaseRaw, highpass_hz: float, cfg: dict, events: np.n
     return epochs
 
 
-def _subject_result(subject: int, raw_path: Path | None, cfg: dict) -> tuple[pd.DataFrame, dict[str, mne.Evoked], str, str, Path]:
-    raw, raw_sha256, source_kind, source_path = _load_raw(subject, raw_path)
+
+def _subject_result(
+    subject: int,
+    raw_path: Path | None,
+    cfg: dict,
+) -> tuple[pd.DataFrame, dict[str, mne.Evoked], str, str, Path]:
+
+    raw, raw_sha256, source_kind, source_path = _load_raw(
+        subject,
+        raw_path,
+    )
+
+    # Select events only once, before running the two pipelines.
+    event_settings = cfg.get("event_selection", {})
+
+    events = incorrect_response_events(
+        raw,
+        **event_settings,
+    )
+
+    settings = {
+        "A": cfg["variant_a"]["highpass_hz"],
+        "B": cfg["variant_b"]["highpass_hz"],
+    }
+
+    epochs_by_variant = {}
+
+    for variant, cutoff in settings.items():
+
+        epochs = _preprocess(
+            raw,
+            cutoff,
+            cfg,
+            events,
+        )
+
+        channel = cfg["metric"]["channel"]
+
+        if channel not in epochs.ch_names:
+            raise RuntimeError(
+                f"Metric channel {channel} not found."
+            )
+
+        epochs_by_variant[variant] = epochs
+
+    # Epochs.selection contains the indices of the original event array.
+    # This allows us to identify exactly the same trials in A and B.
+    common_selection = np.intersect1d(
+        epochs_by_variant["A"].selection,
+        epochs_by_variant["B"].selection,
+    )
+
+    if common_selection.size == 0:
+        raise RuntimeError(
+            "No trial was accepted by both preprocessing variants."
+        )
+
     rows = []
-    evokeds = {}
-    for variant, cutoff in [("A", cfg["variant_a"]["highpass_hz"]), ("B", cfg["variant_b"]["highpass_hz"])]:
-        epochs = _preprocess(raw, cutoff, cfg)
-        if cfg["metric"]["channel"] not in epochs.ch_names:
-            raise RuntimeError(f"Metric channel {cfg['metric']['channel']} not found.")
-        evoked = epochs.average()
-        evokeds[variant] = evoked
-        value = mean_window_amplitude(
-            evoked,
-            cfg["metric"]["channel"],
-            cfg["metric"]["tmin_s"],
-            cfg["metric"]["tmax_s"],
-        )
-        rows.append(
-            {
-                "subject": subject,
-                "variant": variant,
-                "highpass_hz": cutoff,
-                "primary_metric_uv": value * 1e6,
-                "n_epochs": len(epochs),
-            }
-        )
-    return pd.DataFrame(rows), evokeds, raw_sha256, source_kind, source_path
+    common_evokeds = {}
+
+    for variant, epochs in epochs_by_variant.items():
+
+        matched = epochs[
+            np.isin(epochs.selection, common_selection)
+        ]
+
+        if len(matched) != common_selection.size:
+            raise RuntimeError(
+                f"Trial matching failed for variant {variant}."
+            )
+
+        common_evokeds[variant] = matched.average()
+
+        trial_sets = {
+            "common": matched,
+            "own": epochs,
+        }
+
+        for trial_set, data in trial_sets.items():
+
+            evoked = data.average()
+
+            value = mean_window_amplitude(
+                evoked,
+                cfg["metric"]["channel"],
+                cfg["metric"]["tmin_s"],
+                cfg["metric"]["tmax_s"],
+            )
+
+            rows.append(
+                {
+                    "subject": subject,
+                    "variant": variant,
+                    "highpass_hz": settings[variant],
+                    "trial_set": trial_set,
+                    "primary_metric_uv": value * 1e6,
+                    "n_epochs": len(data),
+                }
+            )
+
+    return (
+        pd.DataFrame(rows),
+        common_evokeds,
+        raw_sha256,
+        source_kind,
+        source_path,
+    )
+
 
 
 def _plot_waveforms(evokeds: dict[str, mne.Evoked], output: Path, channel: str) -> None:
