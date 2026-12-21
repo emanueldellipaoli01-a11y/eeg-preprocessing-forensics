@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from eeg_forensics.events import incorrect_response_events
 from eeg_forensics.metrics import mean_window_amplitude
 from eeg_forensics.provenance import (
     classify_source_verification,
