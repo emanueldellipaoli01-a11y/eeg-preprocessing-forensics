@@ -254,7 +254,35 @@ def _plot_difference(evokeds: dict[str, mne.Evoked], output: Path, channel: str)
 
 
 def _plot_subjects(summary: pd.DataFrame, output: Path) -> None:
-    pivot = summary.pivot(index="subject", columns="variant", values="primary_metric_uv")
+    
+    
+    
+    
+    primary_summary = summary[
+    summary["trial_set"] == "common"
+]
+
+own_summary = summary[
+    summary["trial_set"] == "own"
+]
+
+pivot = primary_summary.pivot(
+    index="subject",
+    columns="variant",
+    values="primary_metric_uv",
+)
+
+own_pivot = own_summary.pivot(
+    index="subject",
+    columns="variant",
+    values="primary_metric_uv",
+)
+
+diff = pivot["A"] - pivot["B"]
+
+own_diff = own_pivot["A"] - own_pivot["B"]
+
+    
     difference = pivot["A"] - pivot["B"]
     fig, ax = plt.subplots(figsize=(7.0, 4.8))
     ax.axhline(0, linewidth=0.8)
