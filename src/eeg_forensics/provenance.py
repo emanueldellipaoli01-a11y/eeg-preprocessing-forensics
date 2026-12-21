@@ -31,9 +31,22 @@ def software_versions() -> dict[str, str]:
     return versions
 
 
-def classify_source_verification(*, source_kind: str, raw_sha256: str, expected_sha256: str | None) -> str:
-    if expected_sha256 and expected_sha256.lower() == raw_sha256.lower():
-        return "sha256_match"
+def classify_source_verification(
+    *,
+    source_kind: str,
+    raw_sha256: str,
+    expected_sha256: str | None,
+) -> str:
+
+    if expected_sha256 is not None:
+
+        if raw_sha256.casefold() == expected_sha256.casefold():
+            return "sha256_match"
+
+        return "sha256_mismatch"
+
     if source_kind == "mne_erp_core_fetcher":
         return "official_mne_fetcher"
+
     return "unverified_local_file"
+
