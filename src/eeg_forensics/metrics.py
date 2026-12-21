@@ -42,16 +42,11 @@ def mean_window_amplitude(
 
     # Select samples inside the inclusive time window.
     mask = (times >= tmin_s) & (times <= tmax_s)
-
     if not np.any(mask):
         raise ValueError("Requested metric window contains no samples.")
 
-    # Extract the selected EEG values.
     values = evoked.data[idx, mask]
-
-    # Reject NaN and infinite values.
     if not np.all(np.isfinite(values)):
         raise ValueError("Metric contains non-finite values.")
 
-    # Return the mean amplitude in SI volts.
     return float(np.mean(values))

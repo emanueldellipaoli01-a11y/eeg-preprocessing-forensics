@@ -1,7 +1,8 @@
 Aspect,Variant A,Variant B
 High-pass cutoff,0.1,1.0
 Subjects,same,same
-"Mean primary metric (A, µV)",-6.643538038078898,—
-"Mean primary metric (B, µV)",—,-6.742660103275946
-Mean A−B (µV),0.09912206519704814,—
-Paired Cohen dz,,—
+Mean common-trial metric (µV),-5.523241682351262,-6.37390776481631
+Mean own-trial metric (µV),-5.523241682351262,-6.74322421679563
+Mean common-trial A−B (µV),0.8506660824650476,—
+Mean accepted common epochs,32.0,32.0
+Mean accepted own epochs,32.0,34.0

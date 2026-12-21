@@ -1,4 +1,5 @@
 {
+  "analysis_schema_version": 2,
   "case_id": "case_001",
   "dataset": "ERP CORE",
   "dataset_version": "v1.1.1",
@@ -12,7 +13,46 @@
     "1": "local_path_redacted"
   },
   "raw_source_verification_by_subject": {
-    "1": "official_mne_fetcher"
+    "1": "sha256_match"
+  },
+  "reference_metadata_by_subject": {
+    "1": {
+      "custom_ref_applied": "1",
+      "projectors": [],
+      "bad_channels": [],
+      "eeg_channels": [
+        "FP1",
+        "F3",
+        "F7",
+        "FC3",
+        "C3",
+        "C5",
+        "P3",
+        "P7",
+        "P9",
+        "PO7",
+        "PO3",
+        "O1",
+        "Oz",
+        "Pz",
+        "CPz",
+        "FP2",
+        "Fz",
+        "F4",
+        "F8",
+        "FC4",
+        "FCz",
+        "Cz",
+        "C4",
+        "C6",
+        "P4",
+        "P8",
+        "P10",
+        "PO8",
+        "PO4",
+        "O2"
+      ]
+    }
   },
   "subjects": [
     1
@@ -23,44 +63,94 @@
   "pipeline_b": {
     "highpass_hz": 1.0
   },
-  "primary_metric": "mean FCz amplitude 0–100 ms post-response (uV)",
-  "metric_A_mean_uv": -6.643538038078898,
-  "metric_B_mean_uv": -6.742660103275946,
-  "difference_mean_uv": 0.09912206519704814,
+  "primary_trial_set": "common",
+  "secondary_trial_set": "own",
+  "primary_metric": "mean FCz amplitude 0\u20130.1 s post-response (\u00b5V), common trials",
+  "metric_A_mean_uv": -5.523241682351262,
+  "metric_B_mean_uv": -6.37390776481631,
+  "difference_mean_uv": 0.8506660824650476,
   "difference_sd_uv": null,
+  "metric_A_own_mean_uv": -5.523241682351262,
+  "metric_B_own_mean_uv": -6.74322421679563,
+  "difference_own_trials_mean_uv": 1.2199825344443678,
   "n_subjects": 1,
+  "n_candidate_events_by_subject": {
+    "1": 53
+  },
   "n_epochs_by_subject_and_variant": [
     {
       "subject": 1,
       "variant": "A",
-      "n_epochs": 34
+      "n_epochs": 32,
+      "n_excluded_epochs": 21,
+      "n_candidate_events": 53
     },
     {
       "subject": 1,
       "variant": "B",
-      "n_epochs": 37
+      "n_epochs": 32,
+      "n_excluded_epochs": 21,
+      "n_candidate_events": 53
+    }
+  ],
+  "n_epochs_by_subject_variant_trial_set": [
+    {
+      "subject": 1,
+      "variant": "A",
+      "trial_set": "common",
+      "n_epochs": 32,
+      "n_excluded_epochs": 21,
+      "n_candidate_events": 53
+    },
+    {
+      "subject": 1,
+      "variant": "A",
+      "trial_set": "own",
+      "n_epochs": 32,
+      "n_excluded_epochs": 21,
+      "n_candidate_events": 53
+    },
+    {
+      "subject": 1,
+      "variant": "B",
+      "trial_set": "common",
+      "n_epochs": 32,
+      "n_excluded_epochs": 21,
+      "n_candidate_events": 53
+    },
+    {
+      "subject": 1,
+      "variant": "B",
+      "trial_set": "own",
+      "n_epochs": 34,
+      "n_excluded_epochs": 19,
+      "n_candidate_events": 53
     }
   ],
   "software_versions": {
     "python": "3.14.7",
+    "eeg-preprocessing-forensics": "0.1.3",
     "mne": "1.12.1",
-    "numpy": "2.5.2",
+    "numpy": "2.5.5",
     "scipy": "1.18.1",
     "pandas": "2.3.3",
-    "matplotlib": "3.11.1",
-    "yaml": "6.0.3",
-    "statsmodels": "not-installed"
+    "matplotlib": "3.11.2",
+    "yaml": "6.0.5"
   },
-  "python_version": "3.14.7 (tags/v3.14.7:823f032, Aug 5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "python_version": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
   "platform": "Windows-11-10.0.26100-SP0",
-  "git_commit": null,
-  "configuration_hash": "281ca18b786f74ce1eb4036327971b0a651df0770095d0a65271d029b606a394",
-  "random_seed": null,
-  "timestamp_utc": "2026-09-05T16:33:20.436495+00:00",
+  "git_commit": "2ab2e57d91bc93a7d8d006e851bee59faac158eb",
+  "git_worktree_available": true,
+  "git_worktree_clean_at_start": true,
+  "git_modified_files_at_start": [],
+  "configuration_hash": "aaa1ab170b09cb24321ea5e4e05eace9fc5e51e4f0e1ff9a439a3b3d098d2c06",
+  "configuration_file_sha256": "b79005cc365bf111b6a75bcbe31e40d7ca419e7656f21ab48e44525bd8ac547b",
+  "timestamp_utc": "2026-12-21T17:58:27.143098+00:00",
   "execution_status": "empirical_executed",
   "claims": {
     "observed": true,
-    "generalization": false
+    "generalization": false,
+    "provenance_complete": true
   },
   "paired_cohens_dz": null
 }

@@ -63,11 +63,7 @@ def git_worktree_status(path: Path | None = None) -> dict[str, Any]:
             "modified_files": [],
         }
 
-    modified_files = [
-        line[3:].strip()
-        for line in output.splitlines()
-        if len(line) >= 4
-    ]
+    modified_files = [line[3:].strip() for line in output.splitlines() if len(line) >= 4]
 
     return {
         "available": True,
@@ -80,8 +76,8 @@ def software_versions() -> dict[str, str]:
     versions = {"python": sys.version.split()[0]}
 
     try:
-        versions["eeg-preprocessing-forensics"] = (
-            importlib.metadata.version("eeg-preprocessing-forensics")
+        versions["eeg-preprocessing-forensics"] = importlib.metadata.version(
+            "eeg-preprocessing-forensics"
         )
     except importlib.metadata.PackageNotFoundError:
         versions["eeg-preprocessing-forensics"] = "not-installed"
