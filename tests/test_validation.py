@@ -55,3 +55,36 @@ def test_mne_fetcher_is_explicitly_verified_source():
     assert classify_source_verification(
         source_kind="mne_erp_core_fetcher", raw_sha256="abc", expected_sha256=None
     ) == "official_mne_fetcher"
+
+
+
+
+def test_mne_fetcher_hash_mismatch_is_not_verified():
+
+    from eeg_forensics.provenance import (
+        classify_source_verification,
+    )
+
+    result = classify_source_verification(
+        source_kind="mne_erp_core_fetcher",
+        raw_sha256="aaaaaaaa",
+        expected_sha256="bbbbbbbb",
+    )
+
+    assert result == "sha256_mismatch"
+
+
+
+def test_matching_hash_is_verified():
+
+    from eeg_forensics.provenance import (
+        classify_source_verification,
+    )
+
+    result = classify_source_verification(
+        source_kind="local_file",
+        raw_sha256="abcdef123",
+        expected_sha256="ABCDEF123",
+    )
+
+    assert result == "sha256_match"
