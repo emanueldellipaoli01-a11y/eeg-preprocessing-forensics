@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -21,10 +24,17 @@ jobs:
         run: pytest -q
       - name: Validate case registry
         run: python tools/validate_registry.py
-      - name: Generate Ruff-formatted source snapshot
+      - name: Apply Ruff formatting
+        run: ruff format .
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Lint
+        run: ruff check .
+      - name: Commit Ruff formatting changes
         run: |
-          ruff format .
-          tar -czf ruff-formatted-source.tar.gz \
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
             cases/case_001_highpass_01_vs_1hz/analysis.py \
             src/eeg_forensics/events.py \
             src/eeg_forensics/provenance.py \
@@ -33,14 +43,7 @@ jobs:
             tests/test_case_metadata.py \
             tests/test_metrics.py \
             tools/new_case.py
-      - name: Upload Ruff-formatted source snapshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: ruff-formatted-source
-          path: ruff-formatted-source.tar.gz
-          if-no-files-found: error
-          retention-days: 1
-      - name: Check formatting
-        run: ruff format --check .
-      - name: Lint
-        run: ruff check .
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply Ruff formatting across Python sources"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
