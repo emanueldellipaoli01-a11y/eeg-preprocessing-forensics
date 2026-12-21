@@ -89,7 +89,7 @@ def _incorrect_response_events(raw: mne.io.BaseRaw) -> np.ndarray:
     return np.asarray(incorrect, dtype=int)
 
 
-def _preprocess(raw: mne.io.BaseRaw, highpass_hz: float, cfg: dict) -> mne.Epochs:
+def _preprocess(raw: mne.io.BaseRaw, highpass_hz: float, cfg: dict, events: np.ndarray,) -> mne.Epochs:
     work = raw.copy()
     work.filter(
         l_freq=highpass_hz,
