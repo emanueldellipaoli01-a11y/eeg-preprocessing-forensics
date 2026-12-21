@@ -141,8 +141,7 @@ def _subject_result(
     )
     reference_metadata = _reference_metadata(raw)
     print(
-        f"Reference metadata for Subject {subject:03d}:\n"
-        f"{json.dumps(reference_metadata, indent=2)}"
+        f"Reference metadata for Subject {subject:03d}:\n{json.dumps(reference_metadata, indent=2)}"
     )
 
     # Select events once so both pipelines use the same candidate trials.
@@ -344,14 +343,10 @@ def run_case(
         source_kinds[subject_key] = source_kind
         source_paths[subject_key] = "local_path_redacted"
         reference_metadata_by_subject[subject_key] = reference_metadata
-        event_counts[subject_key] = int(
-            subject_rows["n_candidate_events"].iloc[0]
-        )
+        event_counts[subject_key] = int(subject_rows["n_candidate_events"].iloc[0])
 
         expected_sha256 = (
-            cfg.get("provenance", {})
-            .get("expected_raw_sha256_by_subject", {})
-            .get(subject_key)
+            cfg.get("provenance", {}).get("expected_raw_sha256_by_subject", {}).get(subject_key)
         )
         source_verification[subject_key] = classify_source_verification(
             source_kind=source_kind,
@@ -386,8 +381,7 @@ def run_case(
     summary.to_csv(result_dir / "summary_long.csv", index=False)
 
     source_is_verified = all(
-        value in {"sha256_match", "official_mne_fetcher"}
-        for value in source_verification.values()
+        value in {"sha256_match", "official_mne_fetcher"} for value in source_verification.values()
     )
     manifest = {
         "analysis_schema_version": 2,
@@ -413,9 +407,7 @@ def run_case(
         "metric_B_mean_uv": float(common_pivot["B"].mean()),
         "difference_mean_uv": float(common_difference.mean()),
         "difference_sd_uv": (
-            float(common_difference.std(ddof=1))
-            if len(common_difference) > 1
-            else None
+            float(common_difference.std(ddof=1)) if len(common_difference) > 1 else None
         ),
         "metric_A_own_mean_uv": float(own_pivot["A"].mean()),
         "metric_B_own_mean_uv": float(own_pivot["B"].mean()),
@@ -445,25 +437,19 @@ def run_case(
         "configuration_hash": configuration_hash(cfg),
         "configuration_file_sha256": configuration_file_sha256,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "execution_status": (
-            "empirical_executed" if source_is_verified else "unverified_source"
-        ),
+        "execution_status": ("empirical_executed" if source_is_verified else "unverified_source"),
         "claims": {
             "observed": source_is_verified,
             "generalization": False,
             "provenance_complete": bool(
-                git_sha
-                and worktree["available"]
-                and worktree["is_clean"] is True
+                git_sha and worktree["available"] and worktree["is_clean"] is True
             ),
         },
     }
 
     paired = common_difference.dropna().to_numpy(dtype=float)
     if len(paired) >= 2 and np.std(paired, ddof=1) > 0:
-        manifest["paired_cohens_dz"] = float(
-            np.mean(paired) / np.std(paired, ddof=1)
-        )
+        manifest["paired_cohens_dz"] = float(np.mean(paired) / np.std(paired, ddof=1))
     else:
         manifest["paired_cohens_dz"] = None
 

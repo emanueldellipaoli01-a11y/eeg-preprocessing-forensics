@@ -27,9 +27,7 @@ def test_case_001_published_artifacts_exist():
 
 
 def test_case_001_manifest_is_empirical_and_redacted():
-    manifest = json.loads(
-        (RESULTS / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((RESULTS / "manifest.json").read_text(encoding="utf-8"))
 
     assert manifest["case_id"] == "case_001"
     assert manifest["dataset"] == "ERP CORE"
@@ -38,46 +36,27 @@ def test_case_001_manifest_is_empirical_and_redacted():
     assert manifest["execution_status"] == "empirical_executed"
     assert manifest["claims"]["observed"] is True
     assert manifest["claims"]["generalization"] is False
-    assert (
-        manifest["raw_source_path_by_subject"]["1"]
-        == "local_path_redacted"
-    )
+    assert manifest["raw_source_path_by_subject"]["1"] == "local_path_redacted"
 
 
 def test_case_001_csv_results_match_manifest():
-    manifest = json.loads(
-        (RESULTS / "manifest.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((RESULTS / "manifest.json").read_text(encoding="utf-8"))
 
     # The checked-in results predate common-trial scoring. Do not rewrite
     # empirical numbers until the recording has been reprocessed.
     if manifest.get("analysis_schema_version") != 2:
-        pytest.skip(
-            "Legacy published results; regenerate only after the reference check."
-        )
+        pytest.skip("Legacy published results; regenerate only after the reference check.")
 
-    with (RESULTS / "summary_long.csv").open(
-        newline="", encoding="utf-8"
-    ) as handle:
+    with (RESULTS / "summary_long.csv").open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
 
     assert len(rows) == 4
-    common_rows = {
-        row["variant"]: row
-        for row in rows
-        if row["trial_set"] == "common"
-    }
-    own_rows = {
-        row["variant"]: row
-        for row in rows
-        if row["trial_set"] == "own"
-    }
+    common_rows = {row["variant"]: row for row in rows if row["trial_set"] == "common"}
+    own_rows = {row["variant"]: row for row in rows if row["trial_set"] == "own"}
     assert set(common_rows) == {"A", "B"}
     assert set(own_rows) == {"A", "B"}
 
-    assert int(common_rows["A"]["n_epochs"]) == int(
-        common_rows["B"]["n_epochs"]
-    )
+    assert int(common_rows["A"]["n_epochs"]) == int(common_rows["B"]["n_epochs"])
     for row in rows:
         assert int(row["n_epochs"]) + int(row["n_excluded_epochs"]) == int(
             row["n_candidate_events"]
@@ -100,9 +79,7 @@ def test_case_001_csv_results_match_manifest():
         manifest["metric_B_own_mean_uv"],
     )
 
-    with (RESULTS / "comparison_table.csv").open(
-        newline="", encoding="utf-8"
-    ) as handle:
+    with (RESULTS / "comparison_table.csv").open(newline="", encoding="utf-8") as handle:
         table = list(csv.DictReader(handle))
     values = {row["Aspect"]: row for row in table}
     assert np.isclose(

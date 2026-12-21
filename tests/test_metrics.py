@@ -13,9 +13,7 @@ def make_evoked() -> mne.Evoked:
 
 def test_mean_window_amplitude_returns_mean_in_si_volts():
     evoked = make_evoked()
-    expected = np.mean(
-        evoked.data[0, (evoked.times >= 0.0) & (evoked.times <= 0.2)]
-    )
+    expected = np.mean(evoked.data[0, (evoked.times >= 0.0) & (evoked.times <= 0.2)])
     result = mean_window_amplitude(evoked, "FCz", 0.0, 0.2)
     assert np.isclose(result, expected)
 

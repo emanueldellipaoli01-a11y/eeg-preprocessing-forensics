@@ -47,9 +47,7 @@ def incorrect_response_events(
         keep_last=["stimulus", "response"],
     )
     if len(metadata) != len(response_events):
-        raise RuntimeError(
-            "Metadata and response events have different lengths."
-        )
+        raise RuntimeError("Metadata and response events have different lengths.")
     if metadata.empty:
         raise RuntimeError("No response events were found.")
 

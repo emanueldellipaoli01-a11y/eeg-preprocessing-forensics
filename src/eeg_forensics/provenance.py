@@ -61,11 +61,7 @@ def git_worktree_status(path: Path | None = None) -> dict[str, Any]:
             "modified_files": [],
         }
 
-    modified_files = [
-        line[3:].strip()
-        for line in output.splitlines()
-        if len(line) >= 4
-    ]
+    modified_files = [line[3:].strip() for line in output.splitlines() if len(line) >= 4]
     return {
         "available": True,
         "is_clean": not modified_files,

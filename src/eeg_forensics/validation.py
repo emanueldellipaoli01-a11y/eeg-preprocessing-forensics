@@ -37,11 +37,7 @@ def validate_manifest(manifest: dict) -> None:
         raise ValueError(f"Manifest is missing required fields: {missing}")
 
     n_subjects = manifest["n_subjects"]
-    if (
-        isinstance(n_subjects, bool)
-        or not isinstance(n_subjects, int)
-        or n_subjects < 1
-    ):
+    if isinstance(n_subjects, bool) or not isinstance(n_subjects, int) or n_subjects < 1:
         raise ValueError("n_subjects must be a positive integer.")
 
     if manifest["execution_status"] not in VALID_EXECUTION_STATUSES:
@@ -72,15 +68,9 @@ def validate_manifest(manifest: dict) -> None:
     observed = claims.get("observed")
     if observed is not None and not isinstance(observed, bool):
         raise ValueError("claims.observed must be a boolean.")
-    if (
-        manifest["execution_status"] == "empirical_executed"
-        and observed is not True
-    ):
+    if manifest["execution_status"] == "empirical_executed" and observed is not True:
         raise ValueError("empirical_executed requires claims.observed=true.")
-    if (
-        manifest["execution_status"] == "unverified_source"
-        and observed is True
-    ):
+    if manifest["execution_status"] == "unverified_source" and observed is True:
         raise ValueError("unverified_source requires claims.observed=false.")
 
     source_verification = manifest.get("raw_source_verification_by_subject")
@@ -94,6 +84,4 @@ def validate_manifest(manifest: dict) -> None:
             value in {"sha256_mismatch", "unverified_local_file"}
             for value in source_verification.values()
         ):
-            raise ValueError(
-                "empirical_executed cannot contain unverified or mismatched sources."
-            )
+            raise ValueError("empirical_executed cannot contain unverified or mismatched sources.")
