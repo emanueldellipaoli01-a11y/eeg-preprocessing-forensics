@@ -33,6 +33,7 @@ def git_commit(path: Path | None = None) -> str | None:
     if path is not None:
         command.extend(["-C", str(path)])
     command.extend(["rev-parse", "HEAD"])
+
     try:
         return subprocess.check_output(
             command,
@@ -48,6 +49,7 @@ def git_worktree_status(path: Path | None = None) -> dict[str, Any]:
     if path is not None:
         command.extend(["-C", str(path)])
     command.extend(["status", "--porcelain", "--untracked-files=all"])
+
     try:
         output = subprocess.check_output(
             command,
@@ -62,6 +64,7 @@ def git_worktree_status(path: Path | None = None) -> dict[str, Any]:
         }
 
     modified_files = [line[3:].strip() for line in output.splitlines() if len(line) >= 4]
+
     return {
         "available": True,
         "is_clean": not modified_files,
@@ -71,6 +74,7 @@ def git_worktree_status(path: Path | None = None) -> dict[str, Any]:
 
 def software_versions() -> dict[str, str]:
     versions = {"python": sys.version.split()[0]}
+
     try:
         versions["eeg-preprocessing-forensics"] = importlib.metadata.version(
             "eeg-preprocessing-forensics"
@@ -84,6 +88,7 @@ def software_versions() -> dict[str, str]:
             versions[name] = getattr(module, "__version__", "unknown")
         except ImportError:
             versions[name] = "not-installed"
+
     return versions
 
 
@@ -97,6 +102,8 @@ def classify_source_verification(
         if raw_sha256.casefold() == expected_sha256.casefold():
             return "sha256_match"
         return "sha256_mismatch"
+
     if source_kind == "mne_erp_core_fetcher":
         return "official_mne_fetcher"
+
     return "unverified_local_file"
