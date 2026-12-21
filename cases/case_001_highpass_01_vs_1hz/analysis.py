@@ -282,8 +282,7 @@ diff = pivot["A"] - pivot["B"]
 
 own_diff = own_pivot["A"] - own_pivot["B"]
 
-    
-    difference = pivot["A"] - pivot["B"]
+difference = pivot["A"] - pivot["B"]
     fig, ax = plt.subplots(figsize=(7.0, 4.8))
     ax.axhline(0, linewidth=0.8)
     ax.scatter(np.arange(len(difference)), difference.values)
@@ -344,7 +343,14 @@ def run_case(*, subjects: Iterable[int], raw_path: Path | None, case_dir: Path) 
         "pipeline_a": cfg["variant_a"],
         "pipeline_b": cfg["variant_b"],
         "primary_metric": "mean FCz amplitude 0–100 ms post-response (uV)",
-        "metric_A_mean_uv": float(pivot["A"].mean()),
+        "metric_A_own_mean_uv": float(own_pivot["A"].mean()),
+"metric_B_own_mean_uv": float(own_pivot["B"].mean()),
+"difference_own_trials_mean_uv": float(own_diff.mean()),
+"n_epochs_by_subject_and_variant": (
+    summary[
+        ["subject", "variant", "trial_set", "n_epochs"]
+    ].to_dict(orient="records")
+),"metric_A_mean_uv": float(pivot["A"].mean()),
         "metric_B_mean_uv": float(pivot["B"].mean()),
         "difference_mean_uv": float(diff.mean()),
         "difference_sd_uv": float(diff.std(ddof=1)) if len(diff) > 1 else None,
