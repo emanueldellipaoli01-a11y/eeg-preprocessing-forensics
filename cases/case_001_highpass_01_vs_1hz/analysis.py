@@ -99,7 +99,6 @@ def _preprocess(raw: mne.io.BaseRaw, highpass_hz: float, cfg: dict, events: np.n
         verbose=False,
     )
     work.set_eeg_reference(cfg["reference"], projection=False, verbose=False)
-    events = _incorrect_response_events(work)
     epochs = mne.Epochs(
         work,
         events,
