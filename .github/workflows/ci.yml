@@ -21,6 +21,25 @@ jobs:
         run: pytest -q
       - name: Validate case registry
         run: python tools/validate_registry.py
+      - name: Generate Ruff-formatted source snapshot
+        run: |
+          ruff format .
+          tar -czf ruff-formatted-source.tar.gz \
+            cases/case_001_highpass_01_vs_1hz/analysis.py \
+            src/eeg_forensics/events.py \
+            src/eeg_forensics/provenance.py \
+            src/eeg_forensics/validation.py \
+            tests/test_case_001_artifacts.py \
+            tests/test_case_metadata.py \
+            tests/test_metrics.py \
+            tools/new_case.py
+      - name: Upload Ruff-formatted source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruff-formatted-source
+          path: ruff-formatted-source.tar.gz
+          if-no-files-found: error
+          retention-days: 1
       - name: Check formatting
         run: ruff format --check .
       - name: Lint
