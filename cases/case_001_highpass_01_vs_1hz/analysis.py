@@ -381,7 +381,10 @@ def run_case(*, subjects: Iterable[int], raw_path: Path | None, case_dir: Path) 
     if grand_evokeds:
         _plot_waveforms(grand_evokeds, figure_dir / "erp_variant_a_vs_b.png", cfg["metric"]["channel"])
         _plot_difference(grand_evokeds, figure_dir / "erp_difference.png", cfg["metric"]["channel"])
-        _plot_subjects(summary, figure_dir / "subject_level_difference.png")
+        _plot_subjects(
+    primary_summary,
+    figure_dir / "subject_level_difference.png",
+)
 
     print(summary.to_string(index=False))
     print(f"Wrote results to {result_dir}")
