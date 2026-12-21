@@ -58,7 +58,7 @@ def _load_raw(subject: int, raw_path: Path | None) -> tuple[mne.io.BaseRaw, str,
     return mne.io.read_raw_fif(path, preload=True, verbose=False), _file_sha256(path), "mne_erp_core_fetcher", path
 
 
-def _incorrect_response_events(raw: mne.io.BaseRaw) -> np.ndarray:
+
     """Derive incorrect response events from ERP CORE stimulus/response annotations."""
     events, event_id = mne.events_from_annotations(raw, verbose=False)
     descriptions = {code: name for name, code in event_id.items()}
